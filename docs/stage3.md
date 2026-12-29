@@ -12,7 +12,7 @@ The generator board puts a new 8-bit number on eight pins up to 10 million times
 
 | Part | Used | Buy | Example |
 | --- | ---: | ---: | --- |
-| 10 kΩ resistor, **0.1%** | 25 | 30 | Yageo MFP-25BRD52-10K |
+| 10 kΩ resistor, 1%, measured and sorted | 25 | 100 | Yageo MFR-25FBF52-10K |
 | Dual op amp, 8-pin DIP | 2 | 3 | Microchip MCP6022-I/P |
 | 1 kΩ trimmer, 3 pins in a row (LEVEL) | 1 | 1 | Bourns 3296W-1-102LF |
 | 10 kΩ trimmer, 3 pins in a row (OFFSET) | 1 | 1 | Bourns 3296W-1-103LF |
@@ -23,7 +23,15 @@ The generator board puts a new 8-bit number on eight pins up to 10 million times
 | 10 µF electrolytic capacitor | 2 | 3 | |
 | Breadboard with 830 points, jumper wires | 1, about 27 | | |
 
-**Do not swap the 10 kΩ resistors for ordinary 1% ones** without sorting them on a multimeter. In 3,000 simulated ladders, every one made from 0.1% resistors rose at all 256 steps. About 1 in 6 made from random 1% resistors did not.
+The 10 kΩ resistors must match each other, so [sort them](#2-sort-the-10-kω-resistors) before building. Matching matters, not the exact value: 25 resistors that all read 10.05 kΩ are as good as 25 that read 10.00 kΩ.
+
+| Ladder made from | Simulated ladders with a step that does not rise |
+| --- | ---: |
+| 1% resistors, unsorted | about 1 in 6 |
+| Sorted, all within 60 Ω of each other | 0 of 3,000 |
+| Sorted, all within 40 Ω of each other | 0 of 3,000, with more to spare |
+
+Resistors sold as 0.1% also work without sorting, but cost more.
 
 ## Circuit
 
@@ -53,17 +61,26 @@ Letters are rows and numbers are columns, as printed on the breadboard. Most bre
 2. Do the same with [Receiver.ino](../firmware/Receiver/Receiver.ino) and COM7. Stage 2 replaced it on that board.
 3. Unplug both boards and remove all stage 2 wires.
 
-### 2. Build the ladder
+### 2. Sort the 10 kΩ resistors
 
-1. Put eight 10 kΩ resistors across the middle gap, from row e to row g, in columns 3, 8, 13, 18, 23, 28, 33 and 38.
-2. Put 10 kΩ resistors in pairs along the lower half:
+1. Set the multimeter to resistance, on the 20 kΩ range if it has ranges. It must show steps of 10 Ω or finer, such as 10.02.
+2. Measure each resistor with its legs on a table or clipped to the probes. Do not hold both legs, because your body changes the reading.
+3. Sort them into groups by reading, for example with a strip of tape for each value.
+4. Pick 25 whose lowest and highest readings are **at most 40 Ω apart**, such as 9.98 to 10.02 kΩ. Up to 60 Ω is still acceptable.
+
+Any 25 that match will do, whatever their average is. Use the same meter for all of them in one sitting, and set a few spares from the same group aside. If you have to stretch the range to reach 25, use the odd ones for the two 10 kΩ resistors in column 59, where matching does not matter.
+
+### 3. Build the ladder
+
+1. Put eight of the sorted 10 kΩ resistors across the middle gap, from row e to row g, in columns 3, 8, 13, 18, 23, 28, 33 and 38.
+2. Put sorted 10 kΩ resistors in pairs along the lower half:
 
    | Rows | Columns |
    | --- | --- |
    | a and b | 3 to 8, 13 to 18, 23 to 28, 33 to 38 |
    | c and d | 8 to 13, 18 to 23, 28 to 33 |
 
-3. Put one 10 kΩ resistor from d3 to the bottom − rail.
+3. Put one more from d3 to the bottom − rail.
 4. Join the top − rail and the bottom − rail with a wire.
 5. Connect the generator board:
 
@@ -73,7 +90,7 @@ Letters are rows and numbers are columns, as printed on the breadboard. Most bre
 
 6. Connect the generator's **GND** to the top − rail. Leave 3V3 for later.
 
-### 3. Check the ladder with a multimeter
+### 4. Check the ladder with a multimeter
 
 1. Plug in the generator board only, close Serial Monitor, and run from the repository root:
 
@@ -86,7 +103,7 @@ Letters are rows and numbers are columns, as printed on the breadboard. Most bre
 
 Go on only when it says the ladder is right, then unplug the board.
 
-### 4. Add the rest
+### 5. Add the rest
 
 1. Push in the chips across the middle gap with the **notch to the left**. IC1 has pin 1 in e44, and IC2 has pin 1 in e56.
 2. Add the trimmers: LEVEL (1 kΩ) in c51, c52 and c53, and OFFSET (10 kΩ) in h61, h62 and h63.
@@ -129,7 +146,7 @@ Go on only when it says the ladder is right, then unplug the board.
 
 **Before plugging in,** check with the multimeter that the top + and − rails are not connected to each other. The electrolytic capacitors make the reading start low and climb, which is fine.
 
-### 5. First power-up
+### 6. First power-up
 
 1. Plug in the generator board. If a chip gets hot, unplug at once: it is probably backwards.
 2. Measure e53 (MID) against a − rail. It should be close to **1.65 V**. If not, check IC2 and the two 10 kΩ resistors in column 59.
@@ -178,7 +195,7 @@ Simulated with ngspice, using a simplified op amp model with the MCP6022's publi
 | Sine at 500 kHz | About 4% smaller than at 100 kHz |
 | Distortion, 50 to 500 kHz | 0.4 to 1.8% |
 | 100 kHz square, 10 to 90% rise | About 0.45 µs, with about 5% overshoot |
-| Smallest ladder step, 0.1% resistors | 0.65 of the average step in the worst of 3,000 ladders |
+| Smallest ladder step, resistors sorted within 40 Ω | 0.34 of the average step in the worst of 3,000 ladders, 0.81 in a typical one |
 
 Most of the distortion comes from the ladder. Small steps travel through more resistors and arrive slightly later than large ones, which leaves small kinks. A real breadboard will add some more.
 
